@@ -1,7 +1,13 @@
 import * as cdk from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
-import { GitHubActionsRoles, createCdkBootstrapAssumeRoleStatement } from '@nagiyu/infra-common';
+import {
+  GitHubActionsRoles,
+  createCdkBootstrapAssumeRoleStatement,
+  getEcrRepositoryArn,
+  getEcrRepositoryName,
+} from '@nagiyu/infra-common';
+import { BATCH_ECR_SERVICE_NAME, WEB_ECR_SERVICE_NAME } from './ecr-stacks';
 import { service } from './service';
 
 /**
@@ -22,8 +28,7 @@ export interface GitHubActionsStackProps extends cdk.StackProps {
  *
  * 権限は、デプロイが実際に使う操作を、このサービスの資材に絞って付ける。
  * CDK のデプロイは bootstrap のロールを引き受けて行い、そのほかに
- * スタックの出力の読み取り・public ECR へのログインを、ロールで直接行う。
- * イメージの push など、アプリのスタックに依る権限は、サービスの側で足す。
+ * イメージの push・スタックの出力の読み取り・public ECR へのログインを、ロールで直接行う。
  */
 export class GitHubActionsStack extends cdk.Stack {
   public readonly roles: GitHubActionsRoles;
@@ -42,6 +47,30 @@ export class GitHubActionsStack extends cdk.Stack {
       environment,
       policyStatements: [
         createCdkBootstrapAssumeRoleStatement(),
+        // ECR のログインのトークンは、リポジトリを絞れない
+        new iam.PolicyStatement({
+          actions: ['ecr:GetAuthorizationToken'],
+          resources: ['*'],
+        }),
+        new iam.PolicyStatement({
+          // docker push は、層を上げたあとにマニフェストを HEAD で確かめるため、BatchGetImage も要る
+          actions: [
+            'ecr:BatchCheckLayerAvailability',
+            'ecr:BatchGetImage',
+            'ecr:InitiateLayerUpload',
+            'ecr:UploadLayerPart',
+            'ecr:CompleteLayerUpload',
+            'ecr:PutImage',
+          ],
+          // web と batch のイメージを、それぞれのリポジトリに push する
+          resources: [WEB_ECR_SERVICE_NAME, BATCH_ECR_SERVICE_NAME].map((name) =>
+            getEcrRepositoryArn(
+              cdk.Aws.REGION,
+              cdk.Aws.ACCOUNT_ID,
+              getEcrRepositoryName(name, environment)
+            )
+          ),
+        }),
         new iam.PolicyStatement({
           actions: ['cloudformation:DescribeStacks'],
           resources: [
