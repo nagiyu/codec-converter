@@ -31,7 +31,7 @@ DNS レコードは、dev だけ `NagiyuCodecConverterDev` が自分のスタッ
 | `NagiyuCodecConverterECR{Env}` | Web のイメージの置き場 | ECR リポジトリ |
 | `NagiyuCodecConverterBatchECR{Env}` | 変換ワーカーのイメージの置き場 | ECR リポジトリ |
 | `NagiyuCodecConverter{Env}` | アプリ本体 | S3 バケット、DynamoDB テーブル、Lambda (Function URL つき)、AWS Batch、CloudFront、Route53 の ALIAS (dev のみ) |
-| `NagiyuCodecConverterGitHubActions{Env}` | このリポジトリの GitHub Actions が AWS に入るためのロール | IAM ロール (dev のアカウントは `nagiyu-codec-converter-github-actions-dev` と `-pr`、prod のアカウントは `-prod`) |
+| `NagiyuCodecConverterGitHubActions{Env}` | このリポジトリの GitHub Actions が AWS に入るためのロール | IAM ロール (dev のアカウントは `codec-converter-github-actions-dev` と `-pr`、prod のアカウントは `-prod`) |
 
 アプリのスタックのリージョンは、環境変数 `CDK_DEFAULT_REGION` で決まり、既定を持たない。ロールのスタックは、未設定なら `us-east-1`。
 
