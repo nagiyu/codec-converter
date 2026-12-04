@@ -29,7 +29,7 @@ npm run test:e2e --workspace=@nagiyu/codec-converter-web
 
 `infra/` は `infra/` の中で `npm ci` してから、各 script を使う。
 
-PR では `.github/workflows/check.yml` が検査を流す。
+PR では `.github/workflows/check.yml` が検査を流す。`integration/**` 向け (Fast) はユニットテストをカバレッジなしで、E2E を `chromium-mobile` だけで流し、`develop`・`master` 向け (Full) はカバレッジのしきい値つきで、E2E を 3 デバイスで流す。
 
 ## ブランチとリリース
 
