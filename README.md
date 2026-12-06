@@ -12,6 +12,7 @@ Codec Converter は、MP4 の動画のコーデック変換を、ブラウザだ
 | `web/` | Next.js のアプリ (`@nagiyu/codec-converter-web`)。Lambda で動かす |
 | `batch/` | FFmpeg で動画を変換するバッチ (`@nagiyu/codec-converter-batch`)。AWS Batch で動かす |
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト |
+| `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
 | `docs/` | 要件と仕様 |
 
 core・web・batch は、ルートの `package.json` の npm workspaces で並べている。
@@ -29,7 +30,33 @@ npm run test:e2e --workspace=@nagiyu/codec-converter-web
 
 `infra/` は `infra/` の中で `npm ci` してから、各 script を使う。
 
+`capture/` も同じく、`capture/` の中で `npm ci` してから、各 script を使う (lint・format:check・test:coverage と、型の確かめの `npx tsc -p .`)。
+
 PR では `.github/workflows/check.yml` が検査を流す。`integration/**` 向け (Fast) はユニットテストをカバレッジなしで、E2E を `chromium-mobile` だけで流し、`develop`・`master` 向け (Full) はカバレッジのしきい値つきで、E2E を 3 デバイスで流す。
+
+## 画面の撮影
+
+`docs/images/screen/` の画像は、手で撮らず、`capture/` で撮る。web をビルドし、偽の AWS (DynamoDB・S3・Batch) へ向けて起動して、ジョブの投入と障害の注入で状態を作り、スマホと PC の幅で撮る。web を動かすため、ルートと `capture/` の両方で `npm ci` が要り、core を先にビルドしておく。
+
+```sh
+npm ci
+npm run build --workspace=@nagiyu/codec-converter-core
+cd capture
+npm ci
+npm run capture                     # 全部の画面を撮り直す
+npm run capture -- --screen upload  # 画面を絞る (繰り返して複数指定できる)
+```
+
+| 環境変数 | 使いどころ |
+|---|---|
+| `CAPTURE_OUT_DIR` | 出力先を変える。撮り直して差分が出ないかを、今の画像と比べるとき |
+| `CAPTURE_BASE_URL` | web を起動せず、その URL を撮る。シナリオを試すとき |
+| `CAPTURE_CHROMIUM_PATH` | Playwright の版に合うブラウザが無い環境で、ほかの Chromium を使う |
+
+- 画面と状態は `capture/src/service.ts`、データは `capture/src/data.ts` にある。状態を足したら、画面の仕様の「画面の見た目」にも同じ名前で足す
+- 偽の AWS は `capture/fake-aws.js` にあり、撮影のたびに補助のプロセスとして起動する
+- ファイル名は `<画面>-<状態>-<端末>.png` で、画面の名前は `docs/specs/screen/` の文書の名前にそろえる
+- 同じ環境なら同じ画像になるよう、見た目を固定している。ブラウザの版やフォントが違うと、文字の幅が変わって、折り返しの位置がずれることがある。差分が出たら、画面を変えたせいか、環境のせいかを分けてから載せる
 
 ## ブランチとリリース
 
