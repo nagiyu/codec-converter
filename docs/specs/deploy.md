@@ -4,7 +4,7 @@ sources:
   - infra/lib/codec-converter-stack.ts
   - infra/lib/github-actions-stack.ts
   - .github/workflows/deploy.yml
-sources_hash: 40e58cf53a5dad9f7e2ba1a68303f2ea851c91add2463c0d8e2b8e5cca521a2c
+sources_hash: 54a2a452bf1e227caf2e32f17a43907b2bd9d78134bc245d84278b98b7af6552
 ---
 
 # Codec Converter のデプロイ先
