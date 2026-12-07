@@ -14,6 +14,7 @@ Codec Converter は、MP4 の動画のコーデック変換を、ブラウザだ
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト |
 | `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
 | `docs/` | 要件と仕様 |
+| `.claude/skills/` | Claude のスキル。探索的テストの、このサービスに固有の部分 (`exploratory-test`) を持つ |
 
 core・web・batch は、ルートの `package.json` の npm workspaces で並べている。
 
@@ -54,7 +55,7 @@ npm run capture -- --screen upload  # 画面を絞る (繰り返して複数指�
 | `CAPTURE_CHROMIUM_PATH` | Playwright の版に合うブラウザが無い環境で、ほかの Chromium を使う |
 
 - 画面と状態は `capture/src/service.ts`、データは `capture/src/data.ts` にある。状態を足したら、画面の仕様の「画面の見た目」にも同じ名前で足す
-- 偽の AWS は `capture/fake-aws.js` にあり、撮影のたびに補助のプロセスとして起動する
+- 偽の AWS は `capture/fake-aws.js` にあり、撮影のたびに補助のプロセスとして起動する。探索的テストも、同じものを使う
 - ファイル名は `<画面>-<状態>-<端末>.png` で、画面の名前は `docs/specs/screen/` の文書の名前にそろえる
 - 同じ環境なら同じ画像になるよう、見た目を固定している。ブラウザの版やフォントが違うと、文字の幅が変わって、折り返しの位置がずれることがある。差分が出たら、画面を変えたせいか、環境のせいかを分けてから載せる
 
