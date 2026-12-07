@@ -27,10 +27,11 @@ description: Codec Converter の探索的テストの、サービスに固有の
 
 事前のビルド: `npm run build --workspace=@nagiyu/codec-converter-core`
 
-インメモリ DB の仕組みが無い。偽の AWS に `AWS_ENDPOINT_URL` で向ける。
+ジョブの DB には `USE_IN_MEMORY_DB=true` の切り替えがあるが、S3 と Batch には無い。偽の AWS に `AWS_ENDPOINT_URL` で全部を向ける。
 
 1. 偽の AWS を起動する: `FAKE_PORT=<F> node <ROOT>/capture/fake-aws.js` (`setsid` で起動し、グループ ID を控える)
 2. web を、次の環境変数を渡して起動する。エンドポイントは `127.0.0.1` の IP にする (S3 が path-style になる。`localhost` だと virtual-host 形式になる)。`.env.test` が無いので、`DOTENV_CONFIG_PATH` と `NODE_OPTIONS` の指定は外し、環境変数を直接渡す。
+    コンテナの環境変数にある `AWS_SESSION_TOKEN`・`AWS_PROFILE`・`AWS_CA_BUNDLE` は、`env -u` で外して起動する。
 
     ```
     AWS_ENDPOINT_URL=http://127.0.0.1:<F>
@@ -48,6 +49,10 @@ description: Codec Converter の探索的テストの、サービスに固有の
 - 管理用: `POST /__admin/job` (seed)、`POST /__admin/patch {jobId,status,outputFile,errorMessage}` (状態の遷移)、`POST /__admin/toggles` (障害注入: s3PutFail / s3HeadFail / batchFail / ddbFail / delayMs)。
 - アップロード中の「変換開始」ボタンは、role の名前で引けなくなる。`button[type=submit]` で取る。
 - 偽のサーバーは、署名、チェックサム、DynamoDB の 400KB の上限を検証しない。
+- 結果は偽のサーバーで確かめる。作られたジョブは `GET /__admin/items`、PUT されたファイルは `GET /__admin/objects`、Batch への投入 (`input.jobDefinition` など) は `GET /__admin/log` で見られる。
+- `POST /__admin/toggles {"delayMs":1500}` で、アップロード中や読み込み中の画面を捕まえられる。障害注入は、終わったら全項目を戻す。
+- 500MB を超えるファイルは、`truncate -s` で作った疎ファイルを `setInputFiles` に渡すと、すぐに用意できる。MIME が空のファイルや複数のファイルは、`DataTransfer` を作って `drop` のイベントで流す。
+- `ERROR_EVENTS_TABLE_NAME` を渡していないので、エラーを報告するたびに、それが無いという警告がサーバーのログに出る。探索には響かない。
 
 ### 勘所の足し方
 
