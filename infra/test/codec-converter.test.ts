@@ -224,6 +224,30 @@ test('Batch Job Definitions Created with correct resources', () => {
   });
 });
 
+test('各ジョブ定義は、自分の名前を JOB_DEFINITION_NAME として持つ', () => {
+  const { stack } = createTestStack();
+  const template = Template.fromStack(stack);
+
+  const jobDefs = Object.values(template.findResources('AWS::Batch::JobDefinition'));
+
+  const names = jobDefs.map((jobDef) => {
+    const environment: { Name: string; Value: string }[] =
+      jobDef.Properties.ContainerProperties.Environment;
+    const variable = environment.find((e) => e.Name === 'JOB_DEFINITION_NAME');
+    expect(variable?.Value).toBe(jobDef.Properties.JobDefinitionName);
+    return variable?.Value;
+  });
+
+  expect(names).toEqual(
+    expect.arrayContaining([
+      'nagiyu-codec-converter-dev-small',
+      'nagiyu-codec-converter-dev-medium',
+      'nagiyu-codec-converter-dev-large',
+      'nagiyu-codec-converter-dev-xlarge',
+    ])
+  );
+});
+
 test('Lambda has Batch permissions', () => {
   const { stack } = createTestStack();
   const template = Template.fromStack(stack);

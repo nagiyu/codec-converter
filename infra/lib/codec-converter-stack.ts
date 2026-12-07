@@ -179,8 +179,9 @@ export class CodecConverterStack extends cdk.Stack {
 
     // Create job definitions using a loop (DRY principle)
     const createdJobDefinitions = jobDefinitions.map((config) => {
+      const jobDefinitionName = `nagiyu-codec-converter-${envName}-${config.size}`;
       return new batch.CfnJobDefinition(this, `JobDefinition-${config.size}`, {
-        jobDefinitionName: `nagiyu-codec-converter-${envName}-${config.size}`,
+        jobDefinitionName,
         type: 'container',
         platformCapabilities: ['FARGATE'],
         containerProperties: {
@@ -224,6 +225,11 @@ export class CodecConverterStack extends cdk.Stack {
             {
               name: 'ERROR_EVENTS_TABLE_NAME',
               value: `nagiyu-error-events-${envName}`,
+            },
+            // 変換バッチが起動時のログに出し、どのサイズで動いたかを追えるようにする
+            {
+              name: 'JOB_DEFINITION_NAME',
+              value: jobDefinitionName,
             },
           ],
         },
