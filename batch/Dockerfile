@@ -11,7 +11,7 @@ FROM base AS builder
 WORKDIR /app
 
 # ルートの package.json と、このサービスのワークスペースをコピー
-COPY package*.json ./
+COPY package*.json .npmrc ./
 COPY core ./core/
 COPY web ./web/
 COPY batch ./batch/
