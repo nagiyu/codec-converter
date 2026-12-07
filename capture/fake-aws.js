@@ -1,4 +1,5 @@
 // codec-converter の画面を撮るための偽の AWS (DynamoDB / S3 / Batch) を 1 ポートで提供する。撮影の補助のプロセスとして src/service.ts が起動する。
+// 探索的テスト (.claude/skills/exploratory-test/SKILL.md) でも、同じものを起動して web を向ける。
 // アップロードとジョブ詳細の 2 画面しかなく、インメモリ DB の切り替えも無いため、
 // 実 AWS の代わりにこれへ向けて、ジョブの状態遷移と障害を自由に作る。全リクエストを記録する。
 //
