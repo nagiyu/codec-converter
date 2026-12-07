@@ -3,6 +3,7 @@ name: check
 # integration/**・develop・master に入る前に、アプリ (core・web・batch) の lint・整形・テスト・ビルドと、Docker のビルドと、E2E を確かめる。
 # integration/** 向け (Fast) は、ユニットテストをカバレッジなしで流し、E2E を chromium-mobile だけにする。それ以外 (Full) は、カバレッジのしきい値つきで流し、E2E を 3 デバイスで流す。
 # infra/ は別の npm プロジェクトなので、ジョブを分けて、lint・整形・テスト・ビルドと CDK のテンプレートが合成できるかを確かめる
+# capture/ (画面の撮影の仕組み) も別の npm プロジェクトなので、ジョブを分けて、lint・整形・テスト・型を確かめる
 on:
   pull_request:
     branches: ['integration/**', develop, master]
@@ -88,6 +89,29 @@ jobs:
           npm run synth -- --context env=dev --quiet
           npm run synth -- --context env=prod --quiet
 
+  capture:
+    runs-on: ubuntu-latest
+
+    container:
+      image: ghcr.io/nagiyu/nagiyu-platform/ci:base-v3
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: capture
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run lint
+      - if: success() || failure()
+        run: npm run format:check
+      # カバレッジのしきい値 (jest.config.ts) を下回ると、ここで落ちる
+      - if: success() || failure()
+        run: npm run test:coverage
+      # 撮影の本体は単体テストを持たないので、型だけは確かめる
+      - if: success() || failure()
+        run: npx tsc -p .
 
   docker-build:
     name: docker-build (${{ matrix.app }})

@@ -4,7 +4,7 @@ sources:
   - infra/lib/codec-converter-stack.ts
   - infra/lib/github-actions-stack.ts
   - .github/workflows/deploy.yml
-sources_hash: 8fae9f831be54239e189cefb45d5bca375f527605fedda20a4a20eef4cd80387
+sources_hash: 40e58cf53a5dad9f7e2ba1a68303f2ea851c91add2463c0d8e2b8e5cca521a2c
 ---
 
 # Codec Converter のデプロイ先
@@ -54,7 +54,7 @@ DNS レコードは、dev だけ `NagiyuCodecConverterDev` が自分のスタッ
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (文書・テスト・検査のワークフローなど、デプロイする資材に関わらないものだけの変更では走らない)。手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ) |
+| トリガー | develop・`integration/**`・master への push (文書・テスト・画面の撮影の仕組み・検査のワークフローなど、デプロイする資材に関わらないものだけの変更では走らない)。手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ) |
 | デプロイ先の環境 | 手動実行は選んだ環境。master への push は prod、それ以外の push は dev |
 | AWS の認証 | デプロイ先の環境と同じ名前の GitHub Environment の変数 `AWS_ROLE_ARN` のロール |
 | 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
