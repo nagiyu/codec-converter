@@ -6,7 +6,7 @@ sources:
   - core/src/mappers/job.mapper.ts
   - core/src/repositories/dynamodb-job.repository.ts
   - infra/lib/codec-converter-stack.ts
-sources_hash: f3d76a6efad6af4d74fe37b4d043e78ca413ea90a7ee5d5a28d00b91b22c626f
+sources_hash: 778e8a0b22115ab3c80649c9ce44e57635a8bfeef0c42b740ed26ac4784e1738
 ---
 
 # 変換バッチ (convert)
@@ -23,7 +23,7 @@ S3 に置かれた動画を FFmpeg で[出力コーデック](../term/output-cod
 | `JOB_ID`、`OUTPUT_CODEC` | 投入時の指定 | 前後の空白を除いて読む。どちらかが空なら起動時に例外。コーデックが許可外でも例外 |
 | `S3_BUCKET`、`DYNAMODB_TABLE_NAME`、`AWS_REGION` | ジョブ定義 | 必須。なければ起動時に例外 |
 | `ERROR_EVENTS_TABLE_NAME` | ジョブ定義 | エラー履歴の報告先。なければ報告だけができない |
-| `JOB_DEFINITION_NAME` | 任意 | あればログに出す。インフラのジョブ定義は設定しないので、ログでは `unknown` になる |
+| `JOB_DEFINITION_NAME` | ジョブ定義 | 起動時のログに出し、どのサイズで動いたかを追えるようにする。なければ `unknown` と出す |
 
 - 実行基盤は Fargate の Batch ([Batch の実行環境](../resource/batch-runtime.md))。ジョブ定義は 4 サイズで、イメージ、リトライ (2 回まで試行)、タイムアウト (7,200 秒) は共通
 - ジョブ定義のログ出力先は CloudWatch Logs `/aws/batch/nagiyu-codec-converter-{env}` (保持 1 週間)

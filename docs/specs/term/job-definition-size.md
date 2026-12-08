@@ -2,7 +2,7 @@
 sources:
   - core/src/resource-selector.ts
   - infra/lib/codec-converter-stack.ts
-sources_hash: 0b7a308b8d5abf6bc5be0ac7376329f58294bdb4120047f5a98cc99e61151ff8
+sources_hash: 6819885bd8dae6d5745ce43669d8260d94ced6fe5896f4f124da1f9d7fb89252
 ---
 
 # ジョブ定義のサイズ
