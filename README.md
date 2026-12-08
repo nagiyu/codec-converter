@@ -13,7 +13,8 @@ Codec Converter は、MP4 の動画のコーデック変換を、ブラウザだ
 | `batch/` | FFmpeg で動画を変換するバッチ (`@nagiyu/codec-converter-batch`)。AWS Batch で動かす |
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト |
 | `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
-| `docs/` | 要件と仕様 |
+| `docs-site/` | `docs/` を GitHub Pages に公開する VitePress のサイト。ルートとは別の npm プロジェクト |
+| `docs/` | 要件と仕様。置き方は `docs/layout.json` にある |
 | `.claude/skills/` | Claude のスキル。探索的テストの、このサービスに固有の部分 (`exploratory-test`) を持つ |
 
 core・web・batch は、ルートの `package.json` の npm workspaces で並べている。
@@ -31,7 +32,7 @@ npm run test:e2e --workspace=@nagiyu/codec-converter-web
 
 `infra/` は `infra/` の中で `npm ci` してから、各 script を使う。
 
-`capture/` も同じく、`capture/` の中で `npm ci` してから、各 script を使う (lint・format:check・test:coverage と、型の確かめの `npx tsc -p .`)。
+`capture/` と `docs-site/` も同じく、それぞれの中で `npm ci` してから、各 script を使う (lint・format:check・test:coverage と、型の確かめの `npx tsc -p .`。`docs-site/` は、サイトのビルドの `npm run build` も)。
 
 PR では `.github/workflows/check.yml` が検査を流す。`integration/**` 向け (Fast) はユニットテストをカバレッジなしで、E2E を `chromium-mobile` だけで流し、`develop`・`master` 向け (Full) はカバレッジのしきい値つきで、E2E を 3 デバイスで流す。
 
@@ -58,6 +59,18 @@ npm run capture -- --screen upload  # 画面を絞る (繰り返して複数指�
 - 偽の AWS は `capture/fake-aws.js` にあり、撮影のたびに補助のプロセスとして起動する。探索的テストも、同じものを使う
 - ファイル名は `<画面>-<状態>-<端末>.png` で、画面の名前は `docs/specs/screen/` の文書の名前にそろえる
 - 同じ環境なら同じ画像になるよう、見た目を固定している。ブラウザの版やフォントが違うと、文字の幅が変わって、折り返しの位置がずれることがある。差分が出たら、画面を変えたせいか、環境のせいかを分けてから載せる
+
+## docs のサイト
+
+`docs/` の文書は、`develop` と `integration/**` に入ると、`.github/workflows/docs-pages-deploy.yml` が https://nagiyu.github.io/codec-converter/ に公開する。手元で見るときは、`docs-site/` で依存を入れて開く。
+
+```sh
+cd docs-site
+npm ci
+npm run dev
+```
+
+文書は `docs/layout.json` の配置のどれかに置く。当たらない場所に置くと、PR の検査とサイトのビルドが落ちる。検査と公開の仕組みは `docs/specs/ci/docs.md` にある。
 
 ## ブランチとリリース
 
