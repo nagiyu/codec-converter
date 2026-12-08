@@ -5,7 +5,7 @@ sources:
   - infra/lib/ecr-stacks.ts
   - infra/lib/policies/app-runtime-policy.ts
   - infra/lib/roles/lambda-execution-role.ts
-sources_hash: 87e65e53cb66c4ba0bb64c7acc480d9ee62d8677584037d72a5422cc519c64ab
+sources_hash: db916961d97e7d4550859947c2e2b9046dd1faecd4985b45cacff3f6c55c83eb
 ---
 
 # Web の実行環境

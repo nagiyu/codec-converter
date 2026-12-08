@@ -4,7 +4,7 @@ sources:
   - infra/lib/ecr-stacks.ts
   - infra/lib/roles/batch-job-role.ts
   - batch/src/index.ts
-sources_hash: 40796a4458900a606f667ed7731e0b2913a9c1836c67c05582bb2d5ae798bbfb
+sources_hash: 2d2927f33d634e8f55121a6fa13d7e337e82ee92216bd1cc6599f8689892f944
 ---
 
 # Batch の実行環境
@@ -70,8 +70,8 @@ sources_hash: 40796a4458900a606f667ed7731e0b2913a9c1836c67c05582bb2d5ae798bbfb
 | `S3_BUCKET` | [ストレージ](./storage.md)のバケット名 | `nagiyu-codec-converter-storage-{env}` |
 | `AWS_REGION` | リージョン | スタックのリージョン |
 | `ERROR_EVENTS_TABLE_NAME` | エラー履歴の書き込み先 | `nagiyu-error-events-{env}` |
+| `JOB_DEFINITION_NAME` | ジョブ定義自身の名前。変換バッチが起動時のログに出す | `nagiyu-codec-converter-{env}-{サイズ}` |
 
-- `JOB_DEFINITION_NAME` は、変換バッチがあればログに出すだけの値で、ジョブ定義はこの環境変数を設定しない。そのため、ログでは `unknown` になる
 - `NODE_ENV` は設定しない
 
 ## 権限
