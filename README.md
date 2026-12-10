@@ -34,7 +34,7 @@ npm run test:e2e --workspace=@nagiyu/codec-converter-web
 
 `capture/` と `docs-site/` も同じく、それぞれの中で `npm ci` してから、各 script を使う (lint・format:check・test:coverage と、型の確かめの `npx tsc -p .`。`docs-site/` は、サイトのビルドの `npm run build` も)。
 
-PR では `.github/workflows/check.yml` が検査を流す。`integration/**` 向け (Fast) はユニットテストをカバレッジなしで、E2E を `chromium-mobile` だけで流し、`develop`・`master` 向け (Full) はカバレッジのしきい値つきで、E2E を 3 デバイスで流す。
+PR では `.github/workflows/check.yml` が検査を流す。向き先のブランチによらず、ユニットテストをカバレッジのしきい値つきで、E2E を 3 デバイスで流す。
 
 ## 画面の撮影
 

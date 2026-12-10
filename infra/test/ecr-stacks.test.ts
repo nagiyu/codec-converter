@@ -38,3 +38,26 @@ describe('BatchECRStack', () => {
     }
   );
 });
+
+describe('ECR の削除時の振る舞い', () => {
+  // dev は作り直せるよう、スタックを消すとイメージごとリポジトリも消す。prod のテンプレートは変えない
+  test.each([
+    ['Web', WebECRStack],
+    ['Batch', BatchECRStack],
+  ])('%s 用リポジトリは dev でだけイメージごと消える', (_name, StackClass) => {
+    const devTemplate = Template.fromStack(
+      new StackClass(new cdk.App(), 'TestEcrDev', { environment: 'dev', env: stackEnv })
+    );
+    devTemplate.hasResource('AWS::ECR::Repository', {
+      DeletionPolicy: 'Delete',
+      Properties: { EmptyOnDelete: true },
+    });
+
+    const prodTemplate = Template.fromStack(
+      new StackClass(new cdk.App(), 'TestEcrProd', { environment: 'prod', env: stackEnv })
+    );
+    prodTemplate.hasResource('AWS::ECR::Repository', { DeletionPolicy: 'Retain' });
+    const [prodRepository] = Object.values(prodTemplate.findResources('AWS::ECR::Repository'));
+    expect(prodRepository.Properties).not.toHaveProperty('EmptyOnDelete');
+  });
+});
