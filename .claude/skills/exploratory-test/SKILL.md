@@ -52,6 +52,8 @@ description: Codec Converter の探索的テストの、サービスに固有の
 - 結果は偽のサーバーで確かめる。作られたジョブは `GET /__admin/items`、PUT されたファイルは `GET /__admin/objects`、Batch への投入 (`input.jobDefinition` など) は `GET /__admin/log` で見られる。
 - `POST /__admin/toggles {"delayMs":1500}` で、アップロード中や読み込み中の画面を捕まえられる。障害注入は、終わったら全項目を戻す。
 - 500MB を超えるファイルは、`truncate -s` で作った疎ファイルを `setInputFiles` に渡すと、すぐに用意できる。MIME が空のファイルや複数のファイルは、`DataTransfer` を作って `drop` のイベントで流す。
+- 連打は、実際のダブルクリックではジョブが 1 件しかできない。DOM から同期でクリックを連発したときだけ多重になる。報告では、どちらで試したかを書き分ける。
+- `POST /__admin/job` は、ストアの検証を通らない値 (`status` の列挙の外など) も入る。入れると取得の API が 500 になるので、データが不正なときの画面を作るのに使える。
 - `ERROR_EVENTS_TABLE_NAME` を渡していないので、エラーを報告するたびに、それが無いという警告がサーバーのログに出る。探索には響かない。
 
 ### 勘所の足し方
