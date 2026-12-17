@@ -13,14 +13,17 @@ const DEFAULT_SETTLE_MS = 300;
  * 毎回同じ画像にするための見た目の固定。
  * - アニメーションと遷移を止め、入力欄のカーソル点滅を消す
  * - 開発サーバーが画面の隅に重ねる開発用の表示を隠す
+ *
+ * caret-color は入力できる要素だけに当てる。全要素に当てると、同じ環境でも撮るたびに
+ * ボタンの縁の色が 1 ずれる画像が混ざる
  */
 const FREEZE_CSS = `
 *, *::before, *::after {
     animation: none !important;
     transition: none !important;
-    caret-color: transparent !important;
     scroll-behavior: auto !important;
 }
+input, textarea, [contenteditable] { caret-color: transparent !important; }
 nextjs-portal { display: none !important; }
 `;
 
