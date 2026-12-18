@@ -44,6 +44,7 @@ description: Codec Converter の探索的テストの、サービスに固有の
 ## 勘所
 
 - 認証もロールも無い。画面はアップロードとジョブ詳細の 2 つだけ。
+- ブラウザでは、web を `http://localhost:<W>` で開く。`http://127.0.0.1:<W>` で開くと、`next dev` が `/_next/hmr` へのクロスオリジンの要求を止め、ハイドレーションが終わらない。画面は出るが、ファイルを選んでも何も起きず、エラーも出ない。偽の AWS のエンドポイントは、上のとおり `127.0.0.1` のままにする。
 - ブラウザから署名付き URL へ直接 PUT するので、偽のサーバーは CORS に応える。
 - job と patch の引数は camelCase (`status` / `outputFile` / `errorMessage` / `expiresAt` など。`expiresAt` は秒)。偽のサーバーが保存時に、実データと同じ PascalCase (`Status` / `OutputFile` / `ErrorMessage` / `TTL` など) に直す。キーの `jobId` だけは camelCase のまま。
 - 管理用: `POST /__admin/job` (seed)、`POST /__admin/patch {jobId,status,outputFile,errorMessage}` (状態の遷移)、`POST /__admin/toggles` (障害注入: s3PutFail / s3HeadFail / batchFail / ddbFail / delayMs)。
